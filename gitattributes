@@ -1,0 +1,9 @@
+# Normalisasi line ending: semua file teks disimpan sebagai LF di repo,
+# terlepas dari OS/pengaturan core.autocrlf masing-masing kontributor.
+* text=auto eol=lf
+
+# Pastikan file biner (gambar, ikon) tidak ikut dikonversi Git
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Program Kerja Wakasek Sarpras</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E2A56">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#EAF1FB;
+    --header:#0E2A56;
+    --banner:#FCE083;
+    --banner-text:#5A3E00;
+    --text:#16233F;
+    --muted:#5B6B85;
+    --blue:#2E6DA4;
+    --green:#3C8C4C;
+    --orange:#E0902E;
+    --purple:#7D5FA6;
+    --danger:#C0392B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+  header.app-header{
+    background:var(--header);
+    color:#fff;
+    text-align:center;
+    padding:22px 16px 18px;
+  }
+  header.app-header .logo{
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    background:#fff;
+    object-fit:contain;
+    padding:4px;
+    box-shadow:0 2px 8px rgba(0,0,0,.25);
+    margin-bottom:6px;
+  }
+  header.app-header .kicker{
+    color:#AFC9F2;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:1px;
+  }
+  header.app-header h1{
+    margin:2px 0 12px;
+    font-size:26px;
+    font-weight:800;
+    line-height:1.1;
+  }
+  .banner{
+    background:var(--banner);
+    color:var(--banner-text);
+    font-size:12px;
+    font-weight:700;
+    padding:10px 14px;
+    border-radius:10px;
+    max-width:520px;
+    margin:0 auto;
+  }
+  main{
+    max-width:640px;
+    margin:0 auto;
+    padding:14px 12px 90px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  @media(min-width:520px){ .grid{grid-template-columns:1fr 1fr 1fr;} }
+
+  .card{
+    background:#fff;
+    border-radius:14px;
+    border:2px solid var(--c);
+    padding:10px;
+    display:flex;
+    flex-direction:column;
+    min-height:150px;
+    cursor:pointer;
+  }
+  .card .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+  .card .badge{
+    background:var(--c);
+    color:#fff;
+    font-weight:800;
+    font-size:13px;
+    border-radius:6px;
+    padding:3px 8px;
+  }
+  .card .icon{font-size:22px;}
+  .card .title{
+    font-size:13px;
+    font-weight:800;
+    margin-top:6px;
+    line-height:1.25;
+    flex:1;
+  }
+  .card .info{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .card .open{
+    margin-top:8px;
+    background:var(--c);
+    color:#fff;
+    text-align:center;
+    font-size:11px;
+    font-weight:700;
+    padding:6px;
+    border-radius:8px;
+  }
+
+  .footer-goal{
+    background:var(--banner);
+    color:var(--banner-text);
+    text-align:center;
+    padding:14px 18px;
+    border-radius:14px;
+    margin-top:18px;
+    font-size:12px;
+  }
+  .footer-goal b{display:block; font-size:13px; margin-bottom:4px;}
+
+  .fab{
+    position:fixed;
+    bottom:16px; left:50%;
+    transform:translateX(-50%);
+    background:var(--header);
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    padding:12px 22px;
+    font-weight:700;
+    font-size:14px;
+    box-shadow:0 6px 16px rgba(0,0,0,.25);
+    z-index:20;
+  }
+
+  /* ---- Views (detail / report) ---- */
+  .view{
+    position:fixed; inset:0;
+    background:var(--bg);
+    display:none;
+    flex-direction:column;
+    z-index:30;
+  }
+  .view.active{display:flex;}
+  .view-header{
+    background:var(--c, var(--header));
+    color:#fff;
+    padding:14px 12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .view-header .back{
+    background:rgba(255,255,255,.2);
+    border:none;
+    color:#fff;
+    border-radius:8px;
+    padding:8px 10px;
+    font-size:16px;
+  }
+  .view-header h2{
+    font-size:16px;
+    margin:0;
+    flex:1;
+  }
+  .view-body{
+    flex:1;
+    overflow-y:auto;
+    padding:12px;
+    padding-bottom:90px;
+  }
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:12px;
+    align-items:center;
+  }
+  select, input[type=text], input[type=number], textarea{
+    font-family:inherit;
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid #C7D3E8;
+    border-radius:8px;
+    background:#fff;
+    color:var(--text);
+    width:100%;
+  }
+  .btn{
+    border:none;
+    border-radius:8px;
+    padding:9px 14px;
+    font-weight:700;
+    font-size:13px;
+    color:#fff;
+    cursor:pointer;
+  }
+  .btn.blue{background:var(--blue);}
+  .btn.green{background:var(--green);}
+  .btn.orange{background:var(--orange);}
+  .btn.danger{background:var(--danger);}
+  .btn.ghost{background:#fff;color:var(--text);border:1px solid #C7D3E8;}
+
+  .task-card{
+    background:#fff;
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .task-card .nama{font-weight:700; font-size:14px; margin-bottom:4px;}
+  .task-card .meta{font-size:12px; color:var(--muted); margin-bottom:8px;}
+  .task-card .row{
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  }
+  .status-pill{
+    font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; color:#fff;
+  }
+  .status-belum{background:#95A5A6;}
+  .status-berjalan{background:var(--orange);}
+  .status-selesai{background:var(--green);}
+  .task-actions{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;}
+  .task-actions .btn{padding:6px 10px; font-size:12px;}
+
+  .attach-chip{
+    display:flex; align-items:center; gap:8px;
+    background:#F1F5FC; border:1px solid #DCE6F5; border-radius:8px;
+    padding:6px 10px; margin-top:8px; font-size:12px;
+  }
+  .attach-chip .name{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600;}
+  .attach-chip .size{color:var(--muted); font-size:11px;}
+  .attach-chip button{
+    border:none; background:none; cursor:pointer; font-size:14px; padding:2px 4px;
+  }
+  .file-input-wrap{
+    border:1.5px dashed #C7D3E8; border-radius:8px; padding:10px; text-align:center;
+    font-size:12.5px; color:var(--muted); background:#F7FAFF;
+  }
+  .file-input-wrap input[type=file]{width:100%; font-size:12px;}
+  .file-hint{font-size:11px; color:var(--muted); margin-top:4px;}
+
+  table.report-table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    border-radius:10px;
+    overflow:hidden;
+    font-size:12.5px;
+    margin-bottom:14px;
+  }
+  table.report-table th, table.report-table td{
+    padding:8px 6px;
+    text-align:center;
+    border-bottom:1px solid #EEF2F9;
+  }
+  table.report-table th{background:#F1F5FC; font-size:11px;}
+  table.report-table td.name{text-align:left; font-weight:600;}
+  table.report-table tfoot td{font-weight:800; background:#F7FAFF;}
+
+  .summary-box{
+    background:#fff;
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:12px;
+  }
+
+  canvas#chart{
+    width:100%;
+    background:#fff;
+    border-radius:10px;
+    margin-bottom:14px;
+  }
+
+  /* modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.45);
+    display:none; align-items:flex-end; justify-content:center; z-index:50;
+  }
+  .overlay.active{display:flex;}
+  .modal{
+    background:#fff;
+    width:100%; max-width:560px;
+    border-radius:16px 16px 0 0;
+    padding:18px;
+    max-height:85vh;
+    overflow-y:auto;
+  }
+  .modal h3{margin-top:0;}
+  .field{margin-bottom:12px;}
+  .field label{display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:var(--muted);}
+  .modal-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:14px;}
+
+  .toast{
+    position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+    background:#16233F; color:#fff; padding:9px 16px; border-radius:999px;
+    font-size:12.5px; z-index:80; opacity:0; transition:opacity .25s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <img src="logo_sekolah.jpg" alt="Logo Sekolah" class="logo">
+  <div class="kicker">PROGRAM KERJA</div>
+  <h1>WAKASEK SARPRAS</h1>
+  <div class="banner">MENDUKUNG TERWUJUDNYA SARANA PRASARANA SEKOLAH YANG LAYAK, AMAN, NYAMAN, DAN BERKELANJUTAN</div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+
+  <div class="footer-goal">
+    <b>🎯 TUJUAN UTAMA</b>
+    Mewujudkan pengelolaan sarana prasarana yang terencana, tertib, terawat, aman, dan mendukung proses pembelajaran yang berkualitas.
+  </div>
+</main>
+
+<button class="fab" onclick="openReport()">📊 Laporan Pertahun</button>
+
+<!-- ===== VIEW: DETAIL BIDANG ===== -->
+<div class="view" id="detailView">
+  <div class="view-header" id="detailHeader">
+    <button class="back" onclick="closeView('detailView')">←</button>
+    <h2 id="detailTitle">Bidang</h2>
+  </div>
+  <div class="view-body">
+    <div class="toolbar">
+      <div style="flex:1; min-width:120px;">
+        <label style="font-size:11px;font-weight:700;color:var(--muted);">Tahun</label>
+        <select id="detailYear" onchange="renderTasks()"></select>
+      </div>
+      <button class="btn blue" style="margin-top:16px;" onclick="openTaskModal()">＋ Tambah Kegiatan</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+</div>
+
+<!-- ===== VIEW: LAPORAN PERTAHUN ===== -->
+<div class="view" id="reportView">
+  <div class="view-header" style="background:var(--header);">
+    <button class="back" onclick="closeView('reportView')">←</button>
+    <h2>📊 Laporan Pertahun</h2>
+  </div>
+  <div class="view-body">
+    <div class="toolbar">
+      <div style="flex:1; min-width:120px;">
+        <label style="font-size:11px;font-weight:700;color:var(--muted);">Tahun</label>
+        <select id="reportYear" onchange="renderReport()"></select>
+      </div>
+      <button class="btn green" style="margin-top:16px;" onclick="exportCSV()">⬇ Ekspor CSV</button>
+    </div>
+    <div class="summary-box" id="reportSummary"></div>
+    <canvas id="chart" height="220"></canvas>
+    <table class="report-table" id="reportTable"></table>
+  </div>
+</div>
+
+<!-- ===== MODAL: TAMBAH / EDIT KEGIATAN ===== -->
+<div class="overlay" id="taskOverlay">
+  <div class="modal">
+    <h3 id="taskModalTitle">Tambah Kegiatan</h3>
+    <div class="field">
+      <label>Nama Kegiatan</label>
+      <textarea id="fNama" rows="2"></textarea>
+    </div>
+    <div class="field">
+      <label>Penanggung Jawab</label>
+      <input type="text" id="fPJ">
+    </div>
+    <div class="field">
+      <label>Catatan</label>
+      <input type="text" id="fCatatan">
+    </div>
+    <div class="field">
+      <label>Data Mentah (Excel/CSV) — opsional</label>
+      <div class="file-input-wrap">
+        <input type="file" id="fFile" accept=".xlsx,.xls,.csv">
+        <div class="file-hint">Format .xlsx, .xls, atau .csv. Maks ± 3 MB per file.</div>
+      </div>
+      <div id="fFileCurrent"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('taskOverlay')">Batal</button>
+      <button class="btn blue" onclick="saveTask()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   DATA
+===================================================================== */
+const PALETTE = ["#2E6DA4","#3C8C4C","#E0902E","#7D5FA6"];
+const STORAGE_KEY = "sarprasData_v1";
+
+const DEFAULT_PROGRAMS_SRC = [
+  {judul:"Perencanaan Sarpras", icon:"📋", kegiatan:[
+    "Menyusun program kerja sarpras",
+    "Mengidentifikasi kebutuhan sarana prasarana sekolah",
+    "Menyusun skala prioritas kebutuhan"]},
+  {judul:"Pengadaan Sarpras", icon:"🛒", kegiatan:[
+    "Melaksanakan pengadaan sesuai kebutuhan dan prosedur",
+    "Memastikan kualitas dan ketepatan waktu pengadaan"]},
+  {judul:"Inventarisasi dan Administrasi", icon:"📦", kegiatan:[
+    "Melakukan pendataan dan inventarisasi aset sekolah",
+    "Memperbarui data secara berkala",
+    "Menata administrasi sarpras dengan tertib"]},
+  {judul:"Pemeliharaan dan Perawatan", icon:"🔧", kegiatan:[
+    "Menyusun jadwal pemeliharaan rutin sarpras",
+    "Melakukan perawatan untuk menjaga fungsi dan usia pakai",
+    "Melibatkan warga sekolah dalam menjaga kebersihan dan kerapian"]},
+  {judul:"Penggunaan Sarpras", icon:"🪑", kegiatan:[
+    "Mengatur penggunaan sarpras secara efektif dan efisien",
+    "Menyusun tata tertib penggunaan sarpras",
+    "Memastikan sarpras digunakan sesuai fungsinya"]},
+  {judul:"Peningkatan dan Pengembangan", icon:"📈", kegiatan:[
+    "Mengupayakan peningkatan mutu sarana prasarana",
+    "Mengembangkan fasilitas pendukung pembelajaran",
+    "Menyesuaikan dengan kebutuhan kurikulum dan teknologi"]},
+  {judul:"Pengelolaan Anggaran", icon:"💰", kegiatan:[
+    "Menyusun RAB sarpras",
+    "Mengelola anggaran secara transparan, akuntabel, dan bertanggung jawab",
+    "Membuat laporan penggunaan anggaran secara berkala"]},
+  {judul:"Keamanan dan Keselamatan", icon:"🛡️", kegiatan:[
+    "Menjamin keamanan sarpras sekolah",
+    "Menyediakan fasilitas keselamatan (APAR, jalur evakuasi, P3K, dll.)",
+    "Melakukan sosialisasi budaya aman di lingkungan sekolah"]},
+  {judul:"Kebersihan dan Keindahan", icon:"🧹", kegiatan:[
+    "Menjaga kebersihan lingkungan sekolah",
+    "Menata ruang agar nyaman, rapi, dan indah",
+    "Mengelola ruang hijau dan taman sekolah"]},
+  {judul:"Kerja Sama dan Kemitraan", icon:"🤝", kegiatan:[
+    "Membangun kerja sama dengan komite sekolah, orang tua, dan masyarakat",
+    "Menggalang dukungan dan sumber daya dari mitra"]},
+  {judul:"Evaluasi dan Pelaporan", icon:"🔍", kegiatan:[
+    "Melakukan evaluasi program secara berkala",
+    "Menyusun laporan kegiatan sarpras secara sistematis",
+    "Menindaklanjuti hasil evaluasi untuk perbaikan berkelanjutan"]},
+  {judul:"Inovasi dan Teknologi", icon:"💡", kegiatan:[
+    "Memanfaatkan teknologi dalam pengelolaan sarpras",
+    "Mencari inovasi untuk efisiensi dan efektivitas pengelolaan",
+    "Mendukung sekolah menuju sekolah digital dan hijau"]}
+];
+
+function buildDefaultData(){
+  let taskId = 1;
+  const programs = DEFAULT_PROGRAMS_SRC.map((p, idx) => ({
+    id: idx+1,
+    judul: p.judul,
+    icon: p.icon,
+    tasks: p.kegiatan.map(nama => ({
+      id: taskId++,
+      nama, pj:"", catatan:"", status:{}
+    }))
+  }));
+  return {programs, nextTaskId:taskId};
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  const d = buildDefaultData();
+  saveData(d);
+  return d;
+}
+function saveData(d){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+}
+
+let DATA = loadData();
+let currentProgramId = null;
+const thisYear = new Date().getFullYear();
+
+/* =====================================================================
+   HELPERS
+===================================================================== */
+function colorFor(idx){ return PALETTE[idx % PALETTE.length]; }
+function getProgram(id){ return DATA.programs.find(p=>p.id===id); }
+
+function allYears(){
+  const set = new Set([String(thisYear)]);
+  DATA.programs.forEach(p => p.tasks.forEach(t => {
+    Object.keys(t.status||{}).forEach(y => set.add(y));
+  }));
+  return Array.from(set).sort();
+}
+
+function fillYearSelect(sel, selected){
+  const years = allYears();
+  sel.innerHTML = "";
+  years.forEach(y=>{
+    const o = document.createElement("option");
+    o.value = y; o.textContent = y;
+    if(y === String(selected)) o.selected = true;
+    sel.appendChild(o);
+  });
+  // opsi tambah tahun baru
+  const custom = document.createElement("option");
+  custom.value = "__custom__";
+  custom.textContent = "+ Tahun lain...";
+  sel.appendChild(custom);
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1600);
+}
+
+/* =====================================================================
+   DASHBOARD
+===================================================================== */
+function renderDashboard(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  DATA.programs.forEach((p, idx)=>{
+    const c = colorFor(idx);
+    const done = p.tasks.filter(t => (t.status||{})[String(thisYear)] === "Selesai").length;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.setProperty("--c", c);
+    card.onclick = ()=>openDetail(p.id);
+    card.innerHTML = `
+      <div class="top">
+        <span class="badge">${String(p.id).padStart(2,"0")}</span>
+        <span class="icon">${p.icon}</span>
+      </div>
+      <div class="title">${p.judul.toUpperCase()}</div>
+      <div class="info">${p.tasks.length} kegiatan • ${done} selesai (${thisYear})</div>
+      <div class="open">Buka Detail ›</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* =====================================================================
+   DETAIL BIDANG (EDIT)
+===================================================================== */
+function openDetail(programId){
+  currentProgramId = programId;
+  const idx = DATA.programs.findIndex(p=>p.id===programId);
+  const p = DATA.programs[idx];
+  const c = colorFor(idx);
+  document.getElementById("detailHeader").style.setProperty("--c", c);
+  document.getElementById("detailTitle").textContent = `${p.icon} ${String(p.id).padStart(2,"0")}. ${p.judul}`;
+  fillYearSelect(document.getElementById("detailYear"), thisYear);
+  document.getElementById("detailYear").addEventListener("change", handleYearCustom);
+  renderTasks();
+  showView("detailView");
+}
+
+function handleYearCustom(e){
+  if(e.target.value === "__custom__"){
+    const y = prompt("Masukkan tahun (contoh: 2027):");
+    if(y && /^[0-9]{4}$/.test(y.trim())){
+      const opt = document.createElement("option");
+      opt.value = y.trim(); opt.textContent = y.trim(); opt.selected = true;
+      e.target.insertBefore(opt, e.target.lastElementChild);
+    }
+    renderTasks();
+  }
+}
+
+function getSelectedYear(id){
+  const sel = document.getElementById(id);
+  return sel.value === "__custom__" ? String(thisYear) : sel.value;
+}
+
+function renderTasks(){
+  const p = getProgram(currentProgramId);
+  const year = getSelectedYear("detailYear");
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+  if(p.tasks.length === 0){
+    list.innerHTML = `<p style="color:var(--muted);text-align:center;">Belum ada kegiatan. Tekan "Tambah Kegiatan".</p>`;
+    return;
+  }
+  p.tasks.forEach(t=>{
+    const status = (t.status||{})[year] || "Belum Dimulai";
+    const pillClass = status==="Selesai" ? "status-selesai" : (status==="Sedang Berjalan" ? "status-berjalan" : "status-belum");
+    const div = document.createElement("div");
+    div.className = "task-card";
+    div.innerHTML = `
+      <div class="nama">${escapeHtml(t.nama)}</div>
+      <div class="meta">${t.pj ? "PJ: "+escapeHtml(t.pj)+" • " : ""}${t.catatan ? escapeHtml(t.catatan) : "Tanpa catatan"}</div>
+      <div class="row">
+        <span class="status-pill ${pillClass}">${status}</span>
+        <select style="width:auto;flex:1;" data-taskid="${t.id}" class="statusSelect">
+          <option ${status==="Belum Dimulai"?"selected":""}>Belum Dimulai</option>
+          <option ${status==="Sedang Berjalan"?"selected":""}>Sedang Berjalan</option>
+          <option ${status==="Selesai"?"selected":""}>Selesai</option>
+        </select>
+      </div>
+      ${t.file ? `
+      <div class="attach-chip">
+        <span>📎</span>
+        <span class="name">${escapeHtml(t.file.name)}</span>
+        <span class="size">${fileSizeLabel(t.file.size)}</span>
+        <button type="button" title="Unduh" onclick="downloadTaskFile(${t.id})">⬇</button>
+        <button type="button" title="Hapus lampiran" onclick="deleteTaskFile(${t.id})">🗑</button>
+      </div>` : ""}
+      <div class="task-actions">
+        <button class="btn orange" onclick="openTaskModal(${t.id})">✎ Edit</button>
+        <button class="btn danger" onclick="deleteTask(${t.id})">🗑 Hapus</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+  document.querySelectorAll(".statusSelect").forEach(sel=>{
+    sel.addEventListener("change", (e)=>{
+      const tid = parseInt(e.target.dataset.taskid);
+      const task = p.tasks.find(x=>x.id===tid);
+      task.status = task.status || {};
+      task.status[year] = e.target.value;
+      saveData(DATA);
+      renderTasks();
+      renderDashboard();
+      toast("Status disimpan");
+    });
+  });
+}
+
+let editingTaskId = null;
+let pendingRemoveFile = false;
+
+function fileSizeLabel(bytes){
+  if(bytes < 1024) return bytes+" B";
+  if(bytes < 1024*1024) return (bytes/1024).toFixed(1)+" KB";
+  return (bytes/(1024*1024)).toFixed(2)+" MB";
+}
+
+function renderCurrentFileInModal(file){
+  const box = document.getElementById("fFileCurrent");
+  if(file){
+    box.innerHTML = `
+      <div class="attach-chip">
+        <span>📎</span>
+        <span class="name">${escapeHtml(file.name)}</span>
+        <span class="size">${fileSizeLabel(file.size)}</span>
+        <button type="button" title="Hapus lampiran" onclick="pendingRemoveFile=true; renderCurrentFileInModal(null);">🗑</button>
+      </div>`;
+  }else{
+    box.innerHTML = "";
+  }
+}
+
+function openTaskModal(taskId){
+  editingTaskId = taskId || null;
+  pendingRemoveFile = false;
+  const p = getProgram(currentProgramId);
+  const title = document.getElementById("taskModalTitle");
+  document.getElementById("fFile").value = "";
+  if(taskId){
+    const t = p.tasks.find(x=>x.id===taskId);
+    title.textContent = "Edit Kegiatan";
+    document.getElementById("fNama").value = t.nama;
+    document.getElementById("fPJ").value = t.pj || "";
+    document.getElementById("fCatatan").value = t.catatan || "";
+    renderCurrentFileInModal(t.file || null);
+  }else{
+    title.textContent = "Tambah Kegiatan";
+    document.getElementById("fNama").value = "";
+    document.getElementById("fPJ").value = "";
+    document.getElementById("fCatatan").value = "";
+    renderCurrentFileInModal(null);
+  }
+  document.getElementById("taskOverlay").classList.add("active");
+}
+
+function readFileAsDataURL(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveTask(){
+  const nama = document.getElementById("fNama").value.trim();
+  if(!nama){ toast("Nama kegiatan wajib diisi"); return; }
+  const pj = document.getElementById("fPJ").value.trim();
+  const catatan = document.getElementById("fCatatan").value.trim();
+  const p = getProgram(currentProgramId);
+
+  const fileInput = document.getElementById("fFile");
+  const newFile = fileInput.files[0];
+  let fileData = undefined; // undefined = tidak diubah
+
+  if(newFile){
+    const MAX_BYTES = 3.5*1024*1024;
+    if(newFile.size > MAX_BYTES){
+      toast("File terlalu besar (maks ± 3 MB)");
+      return;
+    }
+    try{
+      const dataUrl = await readFileAsDataURL(newFile);
+      fileData = {name:newFile.name, size:newFile.size, type:newFile.type, data:dataUrl, uploadedAt:new Date().toISOString()};
+    }catch(e){
+      toast("Gagal membaca file");
+      return;
+    }
+  }else if(pendingRemoveFile){
+    fileData = null; // eksplisit dihapus
+  }
+
+  if(editingTaskId){
+    const t = p.tasks.find(x=>x.id===editingTaskId);
+    t.nama = nama; t.pj = pj; t.catatan = catatan;
+    if(fileData !== undefined) t.file = fileData;
+    toast("Kegiatan diperbarui");
+  }else{
+    const task = {id: DATA.nextTaskId++, nama, pj, catatan, status:{}};
+    if(fileData) task.file = fileData;
+    p.tasks.push(task);
+    toast("Kegiatan ditambahkan");
+  }
+  try{
+    saveData(DATA);
+  }catch(e){
+    toast("Penyimpanan penuh — file terlalu besar untuk memori HP");
+    return;
+  }
+  closeModal("taskOverlay");
+  renderTasks();
+  renderDashboard();
+}
+
+function downloadTaskFile(taskId){
+  const p = getProgram(currentProgramId);
+  const t = p.tasks.find(x=>x.id===taskId);
+  if(!t || !t.file) return;
+  const a = document.createElement("a");
+  a.href = t.file.data;
+  a.download = t.file.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function deleteTaskFile(taskId){
+  if(!confirm("Hapus lampiran data mentah dari kegiatan ini?")) return;
+  const p = getProgram(currentProgramId);
+  const t = p.tasks.find(x=>x.id===taskId);
+  if(!t) return;
+  delete t.file;
+  saveData(DATA);
+  renderTasks();
+  toast("Lampiran dihapus");
+}
+
+function deleteTask(taskId){
+  if(!confirm("Hapus kegiatan ini beserta seluruh riwayat statusnya?")) return;
+  const p = getProgram(currentProgramId);
+  p.tasks = p.tasks.filter(x=>x.id!==taskId);
+  saveData(DATA);
+  renderTasks();
+  renderDashboard();
+  toast("Kegiatan dihapus");
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove("active");
+}
+
+/* =====================================================================
+   LAPORAN PERTAHUN
+===================================================================== */
+function openReport(){
+  fillYearSelect(document.getElementById("reportYear"), thisYear);
+  document.getElementById("reportYear").addEventListener("change", (e)=>{
+    if(e.target.value === "__custom__"){
+      const y = prompt("Masukkan tahun (contoh: 2027):");
+      if(y && /^[0-9]{4}$/.test(y.trim())){
+        const opt = document.createElement("option");
+        opt.value = y.trim(); opt.textContent = y.trim(); opt.selected = true;
+        e.target.insertBefore(opt, e.target.lastElementChild);
+      }
+    }
+    renderReport();
+  });
+  renderReport();
+  showView("reportView");
+}
+
+function computeReport(year){
+  let totAll=0, doneAll=0;
+  const rows = DATA.programs.map(p=>{
+    const total = p.tasks.length;
+    const selesai = p.tasks.filter(t=>(t.status||{})[year]==="Selesai").length;
+    const berjalan = p.tasks.filter(t=>(t.status||{})[year]==="Sedang Berjalan").length;
+    const belum = total - selesai - berjalan;
+    const persen = total ? Math.round((selesai/total)*1000)/10 : 0;
+    totAll += total; doneAll += selesai;
+    return {id:p.id, judul:p.judul, total, selesai, berjalan, belum, persen};
+  });
+  const overall = totAll ? Math.round((doneAll/totAll)*1000)/10 : 0;
+  return {rows, overall, totAll, doneAll};
+}
+
+function renderReport(){
+  const year = getSelectedYear("reportYear");
+  const {rows, overall, totAll, doneAll} = computeReport(year);
+
+  document.getElementById("reportSummary").textContent =
+    `Rekap Tahun ${year} — Total Kegiatan: ${totAll} | Selesai: ${doneAll} | Capaian Keseluruhan: ${overall}%`;
+
+  const table = document.getElementById("reportTable");
+  table.innerHTML = `
+    <thead><tr>
+      <th style="text-align:left;">Bidang</th><th>Total</th><th>Selesai</th><th>Berjalan</th><th>Belum</th><th>%</th>
+    </tr></thead>
+    <tbody>
+      ${rows.map(r=>`
+        <tr>
+          <td class="name">${String(r.id).padStart(2,"0")}. ${escapeHtml(r.judul)}</td>
+          <td>${r.total}</td><td>${r.selesai}</td><td>${r.berjalan}</td><td>${r.belum}</td><td>${r.persen}%</td>
+        </tr>`).join("")}
+    </tbody>
+    <tfoot><tr>
+      <td class="name">TOTAL</td><td>${totAll}</td><td>${doneAll}</td><td colspan="2"></td><td>${overall}%</td>
+    </tr></tfoot>
+  `;
+
+  drawChart(rows);
+}
+
+function drawChart(rows){
+  const canvas = document.getElementById("chart");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = canvas.clientWidth || 320;
+  const cssHeight = 220;
+  canvas.width = cssWidth*dpr;
+  canvas.height = cssHeight*dpr;
+  canvas.style.height = cssHeight+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cssWidth,cssHeight);
+
+  const padL=30, padB=26, padT=14, padR=8;
+  const w = cssWidth-padL-padR;
+  const h = cssHeight-padT-padB;
+  const barGap = 6;
+  const barW = (w/rows.length) - barGap;
+
+  // sumbu
+  ctx.strokeStyle="#C7D3E8";
+  ctx.beginPath();
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, padT+h); ctx.lineTo(padL+w, padT+h);
+  ctx.stroke();
+  ctx.fillStyle="#5B6B85";
+  ctx.font="10px sans-serif";
+  [0,25,50,75,100].forEach(v=>{
+    const y = padT + h - (v/100)*h;
+    ctx.fillText(v+"%", 2, y+3);
+    ctx.strokeStyle="#F1F5FC";
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+w,y); ctx.stroke();
+  });
+
+  rows.forEach((r, i)=>{
+    const x = padL + i*(barW+barGap) + barGap/2;
+    const barH = (r.persen/100)*h;
+    const y = padT + h - barH;
+    ctx.fillStyle = colorFor(i);
+    ctx.fillRect(x, y, barW, barH);
+    ctx.fillStyle="#16233F";
+    ctx.font="9px sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText(String(r.id).padStart(2,"0"), x+barW/2, padT+h+14);
+  });
+  ctx.textAlign="left";
+}
+
+function exportCSV(){
+  const year = getSelectedYear("reportYear");
+  const {rows, overall, totAll, doneAll} = computeReport(year);
+  let csv = "Laporan Pertahun Program Kerja Wakasek Sarpras," + year + "\r\n\r\n";
+  csv += "No,Bidang,Total Kegiatan,Selesai,Sedang Berjalan,Belum Dimulai,% Selesai\r\n";
+  rows.forEach(r=>{
+    csv += `${r.id},"${r.judul}",${r.total},${r.selesai},${r.berjalan},${r.belum},${r.persen}%\r\n`;
+  });
+  csv += `\r\nTotal Kegiatan,${totAll}\r\nTotal Selesai,${doneAll}\r\nCapaian Keseluruhan,${overall}%\r\n`;
+
+  const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `laporan_sarpras_${year}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast("Laporan CSV diunduh");
+}
+
+/* =====================================================================
+   NAVIGASI VIEW
+===================================================================== */
+function showView(id){
+  document.getElementById(id).classList.add("active");
+}
+function closeView(id){
+  document.getElementById(id).classList.remove("active");
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+}
+
+/* =====================================================================
+   INIT
+===================================================================== */
+renderDashboard();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
